@@ -14,7 +14,20 @@ data class UsageSnapshot(
 data class Settings(
     val showRemaining: Boolean = false,
     val intervalMinutes: Int = 15,
-    val alerts: Boolean = false,
+    /** Master switch for all notifications. */
+    val alerts: Boolean = true,
+    /** Notify when a window reaches this percentage used. */
+    val alertThreshold: Int = 90,
+    val alertFive: Boolean = true,
+    val alertWeek: Boolean = true,
+    /** Remind before the weekly window resets while some of it is unused. */
+    val expiryReminder: Boolean = true,
+    val expiryLeadHours: Int = 3,
+    /** Quiet hours (local clock hours). A reminder that would fall inside them comes the evening before. */
+    val quietStart: Int = 22,
+    val quietEnd: Int = 7,
+    /** The setup guide was shown once already. */
+    val setupSeen: Boolean = false,
 )
 
 data class UiState(

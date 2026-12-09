@@ -45,6 +45,11 @@ class MainActivity : ComponentActivity() {
                 widgetManager.requestPinAppWidget(ComponentName(this, UsageWidgetReceiver::class.java), null, null)
             },
             canPinWidget = widgetManager.isRequestPinAppWidgetSupported,
+            onSetupClosed = {
+                if (repo.state.value.settings.alerts && !hasNotificationPermission()) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
             signOut = {
                 repo.signOut()
                 CookieManager.getInstance().removeAllCookies(null)
@@ -55,8 +60,9 @@ class MainActivity : ComponentActivity() {
             UsageTheme { UsageApp(repo, actions) }
         }
 
-        // Alerts are on by default, so ask for the notification permission up front.
-        if (repo.state.value.settings.alerts && !hasNotificationPermission()) {
+        // Alerts are on by default. On first launch the permission is asked after the setup guide closes.
+        val s = repo.state.value.settings
+        if (s.setupSeen && s.alerts && !hasNotificationPermission()) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }

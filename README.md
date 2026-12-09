@@ -14,10 +14,13 @@ and sends notifications before you run out or before unused weekly usage expires
 - **Home-screen widget:** 2x1 (resizable to 1x1). Green = 5-hour, orange = week, red at 90% or
   more. A white tick on each bar shows the expected pace (how much of the window has passed).
   Tap it to open the app.
-- **Notifications (on by default):**
-  - when a window reaches 90% used;
-  - 3 hours before the weekly reset if you still have weekly usage left. If that would be
-    before 07:00 (or after 22:00), it comes at 20:00 the evening before instead.
+- **Notifications (on by default, all adjustable in Settings > Usage alerts):**
+  - when a window reaches 90% used (choose 50-95%, and which windows);
+  - 3 hours before the weekly reset if you still have weekly usage left (choose 1-24 hours).
+    If that falls in quiet hours (default 22:00-07:00), it comes 2 hours before quiet hours
+    start on the evening before instead (20:00 by default).
+- **Setup guide:** shown when the app first opens, and any time from *How to set up* on the
+  home screen.
 - **Wear OS tile** (tested on Samsung Galaxy Watch): two rings with pace dots and the reset
   times. The phone does the fetching and sends only the numbers to the watch. Your login never
   leaves the phone.
@@ -29,7 +32,7 @@ and sends notifications before you run out or before unused weekly usage expires
 1. Download `claude-usage-phone.apk` from the [Releases](../../releases) page (or from the
    latest *Build APKs* run under *Actions*).
 2. Open it on the phone and allow installing from that source when asked.
-3. Open **Claude Usage**, allow notifications, and sign in (see below).
+3. Open **Claude Usage**. A setup guide appears; after it, allow notifications and sign in.
 4. Add the widget: long-press the home screen > Widgets > Claude Usage.
 
 ### Watch (optional)

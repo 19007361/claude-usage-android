@@ -24,49 +24,65 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Two kinds of notification:
- *  1. A window (5-hour or week) reaches 90% used. Once per window.
+ * Two kinds of notification, both set in Settings (defaults in brackets):
+ *  1. A window (5-hour and/or week) reaches the threshold [90%] used. Once per window.
  *  2. The weekly window is about to reset and some of it is still unused. Once per week.
- *     Sent 3 hours before the reset, or at 20:00 the evening before when 3 hours before
- *     would fall between 22:00 and 07:00.
+ *     Sent [3] hours before the reset. If that falls in quiet hours [22:00-07:00], it is sent
+ *     2 hours before quiet hours start [20:00] on the evening before instead.
  */
 object Alerts {
     private const val CHANNEL = "usage_alerts"
-    private const val THRESHOLD = 90
-    private const val LEAD_MS = 3 * 3_600_000L
-    private val MORNING = LocalTime.of(7, 0)
-    private val LATE = LocalTime.of(22, 0)
-    private val EVENING = LocalTime.of(20, 0)
-
-    /** When to send the "week is about to reset" reminder for a reset at [resetsAt] (epoch millis). */
-    fun expiryNotifyAt(resetsAt: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
-        val early = Instant.ofEpochMilli(resetsAt - LEAD_MS).atZone(zone)
-        val t = early.toLocalTime()
-        if (!t.isBefore(MORNING) && t.isBefore(LATE)) return early.toInstant().toEpochMilli()
-        // Too early or too late: send at 20:00 on the evening before the reset.
-        val day = if (t.isBefore(MORNING)) early.toLocalDate().minusDays(1) else early.toLocalDate()
-        return day.atTime(EVENING).atZone(zone).toInstant().toEpochMilli()
+    /** True when [hour] is inside quiet hours [start, end), which may wrap past midnight. */
+    fun isQuiet(hour: Int, start: Int, end: Int): Boolean = when {
+        start == end -> false
+        start < end -> hour in start until end
+        else -> hour >= start || hour < end
     }
 
-    fun check(context: Context, prefs: SharedPreferences, snap: UsageSnapshot, enabled: Boolean) {
-        if (!enabled) {
+    /** When to send the "week is about to reset" reminder for a reset at [resetsAt] (epoch millis). */
+    fun expiryNotifyAt(
+        resetsAt: Long,
+        leadHours: Int = 3,
+        quietStart: Int = 22,
+        quietEnd: Int = 7,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Long {
+        val early = Instant.ofEpochMilli(resetsAt - leadHours * 3_600_000L).atZone(zone)
+        if (!isQuiet(early.hour, quietStart, quietEnd)) return early.toInstant().toEpochMilli()
+        // In quiet hours: send in the evening, 2 hours before quiet hours start, before that time.
+        val evening = LocalTime.of(Math.floorMod(quietStart - 2, 24), 0)
+        var at = early.toLocalDate().atTime(evening).atZone(zone)
+        if (at.isAfter(early)) at = at.minusDays(1)
+        return at.toInstant().toEpochMilli()
+    }
+
+    fun check(context: Context, prefs: SharedPreferences, snap: UsageSnapshot, settings: Settings) {
+        if (!settings.alerts) {
             cancelExpiry(context)
             return
         }
-        ninety(context, prefs, "five", "5-hour", snap.fiveHour)
-        ninety(context, prefs, "week", "Weekly", snap.sevenDay)
-        expiry(context, prefs, snap.sevenDay)
+        val t = settings.alertThreshold
+        if (settings.alertFive) threshold(context, prefs, "five", "5-hour", snap.fiveHour, t)
+        if (settings.alertWeek) threshold(context, prefs, "week", "Weekly", snap.sevenDay, t)
+        if (settings.expiryReminder) expiry(context, prefs, snap.sevenDay, settings) else cancelExpiry(context)
     }
 
     /** Identifies a window by its reset time, rounded to the hour (the server value jitters slightly). */
     private fun windowKey(w: UsageWindow): Long = w.resetsAt?.let { (it + 1_800_000L) / 3_600_000L } ?: 0L
 
-    private fun ninety(context: Context, prefs: SharedPreferences, id: String, name: String, w: UsageWindow) {
+    private fun threshold(
+        context: Context,
+        prefs: SharedPreferences,
+        id: String,
+        name: String,
+        w: UsageWindow,
+        threshold: Int,
+    ) {
         val key = windowKey(w)
         var last = prefs.getInt("alert_${id}_level", 0)
         if (key != prefs.getLong("alert_${id}_key", -1L)) last = 0
 
-        val level = if (w.percent >= THRESHOLD) THRESHOLD else 0
+        val level = if (w.percent >= threshold) threshold else 0
         if (level > last) {
             val text = w.resetsAt?.let { Fmt.resetsIn(it - System.currentTimeMillis()) } ?: "Check the app for details"
             post(context, id, "$name usage at ${w.percent.roundToInt()}%", text)
@@ -77,7 +93,7 @@ object Alerts {
         }
     }
 
-    private fun expiry(context: Context, prefs: SharedPreferences, w: UsageWindow) {
+    private fun expiry(context: Context, prefs: SharedPreferences, w: UsageWindow, s: Settings) {
         val reset = w.resetsAt
         if (reset == null) {
             cancelExpiry(context)
@@ -86,7 +102,7 @@ object Alerts {
         val key = windowKey(w)
         if (prefs.getLong("alert_expiry_sent", -1L) == key) return
         val now = System.currentTimeMillis()
-        val at = expiryNotifyAt(reset)
+        val at = expiryNotifyAt(reset, s.expiryLeadHours, s.quietStart, s.quietEnd)
         if (now >= reset) return
         if (now < at) {
             scheduleExpiry(context, at)

@@ -88,10 +88,19 @@ class UsageRepository private constructor(context: Context) {
             putBoolean(K_SHOW_REMAINING, new.showRemaining)
             putInt(K_INTERVAL, new.intervalMinutes)
             putBoolean(K_ALERTS, new.alerts)
+            putInt("alert_threshold", new.alertThreshold)
+            putBoolean("alert_five_on", new.alertFive)
+            putBoolean("alert_week_on", new.alertWeek)
+            putBoolean("expiry_on", new.expiryReminder)
+            putInt("expiry_lead_h", new.expiryLeadHours)
+            putInt("quiet_start", new.quietStart)
+            putInt("quiet_end", new.quietEnd)
+            putBoolean("setup_seen", new.setupSeen)
         }
         _state.update { it.copy(settings = new) }
         WearSync.push(app, _state.value)
-        if (new.alerts != old.alerts) recheckAlerts()
+        val alertFieldsChanged = new.copy(showRemaining = old.showRemaining, intervalMinutes = old.intervalMinutes, setupSeen = old.setupSeen) != old
+        if (alertFieldsChanged) recheckAlerts()
         if (new.intervalMinutes != old.intervalMinutes) {
             Scheduler.schedule(app, new.intervalMinutes, replace = true)
         }
@@ -101,7 +110,7 @@ class UsageRepository private constructor(context: Context) {
     /** Re-runs the alert rules on the cached numbers (also schedules or cancels the reminder alarm). */
     fun recheckAlerts() {
         val s = _state.value
-        s.snapshot?.let { Alerts.check(app, prefs, it, s.settings.alerts) }
+        s.snapshot?.let { Alerts.check(app, prefs, it, s.settings) }
     }
 
     // ---------------------------------------------------------------- refresh
@@ -148,7 +157,7 @@ class UsageRepository private constructor(context: Context) {
                     }
                     val s = readState()
                     _state.value = s
-                    s.snapshot?.let { Alerts.check(app, prefs, it, s.settings.alerts) }
+                    s.snapshot?.let { Alerts.check(app, prefs, it, s.settings) }
                     Status.OK
                 }
                 is UsageApi.Outcome.Fail -> {
@@ -179,6 +188,14 @@ class UsageRepository private constructor(context: Context) {
         showRemaining = prefs.getBoolean(K_SHOW_REMAINING, false),
         intervalMinutes = prefs.getInt(K_INTERVAL, 15),
         alerts = prefs.getBoolean(K_ALERTS, true),
+        alertThreshold = prefs.getInt("alert_threshold", 90),
+        alertFive = prefs.getBoolean("alert_five_on", true),
+        alertWeek = prefs.getBoolean("alert_week_on", true),
+        expiryReminder = prefs.getBoolean("expiry_on", true),
+        expiryLeadHours = prefs.getInt("expiry_lead_h", 3),
+        quietStart = prefs.getInt("quiet_start", 22),
+        quietEnd = prefs.getInt("quiet_end", 7),
+        setupSeen = prefs.getBoolean("setup_seen", false),
     )
 
     private fun readState(): UiState {

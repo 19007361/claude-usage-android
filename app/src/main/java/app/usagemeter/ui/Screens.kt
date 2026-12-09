@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -60,6 +61,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.usagemeter.data.Fmt
+import app.usagemeter.data.Settings
 import app.usagemeter.data.Status
 import app.usagemeter.data.UiState
 import app.usagemeter.data.UsageRepository
@@ -75,17 +77,31 @@ class AppActions(
     val addWidget: () -> Unit,
     val canPinWidget: Boolean,
     val signOut: () -> Unit,
+    /** Called when the first-launch setup guide closes (asks for notification permission). */
+    val onSetupClosed: () -> Unit,
 )
 
 @Composable
 fun UsageApp(repo: UsageRepository, actions: AppActions) {
     val ui by repo.state.collectAsState()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showGuide by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    if (showGuide || !ui.settings.setupSeen) {
+        SetupGuideDialog(onDismiss = {
+            showGuide = false
+            if (!ui.settings.setupSeen) {
+                repo.updateSettings { it.copy(setupSeen = true) }
+                actions.onSetupClosed()
+            }
+        })
+    }
 
     when {
         !ui.signedIn -> SignInScreen(
             onSignIn = actions.signIn,
+            onGuide = { showGuide = true },
             onSaveCookie = { raw ->
                 val error = repo.saveCredentials(raw, null)
                 if (error == null) scope.launch { repo.refresh() }
@@ -100,6 +116,7 @@ fun UsageApp(repo: UsageRepository, actions: AppActions) {
                 onBack = { showSettings = false },
                 onShowRemaining = { v -> repo.updateSettings { it.copy(showRemaining = v) } },
                 onInterval = { m -> repo.updateSettings { it.copy(intervalMinutes = m) } },
+                onAlertSettings = { change -> repo.updateSettings(change) },
             )
         }
         else -> HomeScreen(
@@ -107,6 +124,7 @@ fun UsageApp(repo: UsageRepository, actions: AppActions) {
             onRefresh = { scope.launch { repo.refresh() } },
             onSignIn = actions.signIn,
             onSettings = { showSettings = true },
+            onGuide = { showGuide = true },
         )
     }
 }
@@ -115,7 +133,13 @@ fun UsageApp(repo: UsageRepository, actions: AppActions) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreen(ui: UiState, onRefresh: () -> Unit, onSignIn: () -> Unit, onSettings: () -> Unit) {
+private fun HomeScreen(
+    ui: UiState,
+    onRefresh: () -> Unit,
+    onSignIn: () -> Unit,
+    onSettings: () -> Unit,
+    onGuide: () -> Unit,
+) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -160,6 +184,7 @@ private fun HomeScreen(ui: UiState, onRefresh: () -> Unit, onSignIn: () -> Unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                OutlinedButton(onClick = onGuide, modifier = Modifier.fillMaxWidth()) { Text("How to set up") }
             }
         }
     }
@@ -258,7 +283,7 @@ private fun Gauge(fraction: Float, color: Color, track: Color, label: String) {
 // ------------------------------------------------------------------ sign in
 
 @Composable
-private fun SignInScreen(onSignIn: () -> Unit, onSaveCookie: (String) -> String?) {
+private fun SignInScreen(onSignIn: () -> Unit, onGuide: () -> Unit, onSaveCookie: (String) -> String?) {
     var cookie by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -274,6 +299,7 @@ private fun SignInScreen(onSignIn: () -> Unit, onSaveCookie: (String) -> String?
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) { Text("Sign in with claude.ai") }
+            OutlinedButton(onClick = onGuide, modifier = Modifier.fillMaxWidth()) { Text("How to set up") }
             Text(
                 "Google sign-in doesn't work inside the in-app browser. Use the email option, or paste your session cookie below.",
                 style = MaterialTheme.typography.bodySmall,
@@ -312,26 +338,9 @@ private fun TokenHelp() {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = spacedBy(8.dp)) {
             Text("How to get your session token", style = MaterialTheme.typography.titleSmall)
-            val steps = listOf(
-                "On a computer, open claude.ai in Chrome, Edge, Brave or Firefox and log in.",
-                "Press F12 (Mac: Cmd + Option + I) to open the developer tools.",
-                "Chrome, Edge, Brave: open the Application tab. Firefox: open the Storage tab.",
-                "In the left list, open Cookies and click https://claude.ai.",
-                "Find the row named sessionKey and copy its Value. It starts with sk-ant-sid.",
-                "Send it to your phone in a private way (for example a note only you can see), paste it above " +
-                    "and tap Use this cookie. Then delete the copy.",
-            )
-            steps.forEachIndexed { i, step ->
-                Row {
-                    Text("${i + 1}.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(20.dp))
-                    Text(step, style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            TokenSteps()
             Text(
-                "Treat the token like a password: anyone holding it can use your Claude account. " +
-                    "It is stored encrypted on this phone, sent only to claude.ai, and never to the watch. " +
-                    "It stops working when you log out of claude.ai or after some weeks; then repeat these steps. " +
-                    "Sign out in Settings deletes it.",
+                TOKEN_WARNING,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -349,6 +358,7 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onShowRemaining: (Boolean) -> Unit,
     onInterval: (Int) -> Unit,
+    onAlertSettings: ((Settings) -> Settings) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -392,12 +402,7 @@ private fun SettingsScreen(
                 )
             }
 
-            SettingRow(
-                title = "Usage alerts",
-                subtitle = "Notify at 90% used, and 3 hours before the week resets if you still have usage left (the evening before when that would be before 7am).",
-                checked = ui.settings.alerts,
-                onChecked = actions.setAlerts,
-            )
+            AlertSettings(ui.settings, actions.setAlerts, onAlertSettings)
 
             if (actions.canPinWidget) {
                 OutlinedButton(onClick = actions.addWidget, modifier = Modifier.fillMaxWidth()) {
@@ -434,5 +439,63 @@ private fun SettingRow(title: String, subtitle: String, checked: Boolean, onChec
             )
         }
         Switch(checked = checked, onCheckedChange = onChecked)
+    }
+}
+
+// ------------------------------------------------------------------ alert settings
+
+private fun hh(h: Int) = "%02d:00".format(h)
+
+@Composable
+private fun <T> ChipRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = spacedBy(8.dp)) {
+        for (o in options) FilterChip(selected = o == selected, onClick = { onSelect(o) }, label = { Text(label(o)) })
+    }
+}
+
+@Composable
+private fun Caption(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+@Composable
+private fun AlertSettings(s: Settings, setAlerts: (Boolean) -> Unit, change: ((Settings) -> Settings) -> Unit) {
+    Column(verticalArrangement = spacedBy(12.dp)) {
+        SettingRow(
+            title = "Usage alerts",
+            subtitle = "Notifications about your limits. Turn off to silence all of them.",
+            checked = s.alerts,
+            onChecked = setAlerts,
+        )
+        if (!s.alerts) return@Column
+
+        Column(Modifier.padding(start = 12.dp), verticalArrangement = spacedBy(12.dp)) {
+            Text("Alert when usage reaches", style = MaterialTheme.typography.titleSmall)
+            ChipRow(listOf(50, 75, 80, 90, 95), s.alertThreshold, { "$it%" }) { v -> change { it.copy(alertThreshold = v) } }
+            SettingRow("5-hour limit", "Alert for the 5-hour window.", s.alertFive) { v -> change { it.copy(alertFive = v) } }
+            SettingRow("Weekly limit", "Alert for the weekly window.", s.alertWeek) { v -> change { it.copy(alertWeek = v) } }
+
+            SettingRow(
+                title = "Unused weekly usage reminder",
+                subtitle = "Before the week resets, if you still have some of it left.",
+                checked = s.expiryReminder,
+            ) { v -> change { it.copy(expiryReminder = v) } }
+            if (s.expiryReminder) {
+                Text("How long before the reset", style = MaterialTheme.typography.titleSmall)
+                ChipRow(listOf(1, 2, 3, 6, 12, 24), s.expiryLeadHours, { "${it}h" }) { v ->
+                    change { it.copy(expiryLeadHours = v) }
+                }
+                Text("Quiet hours start", style = MaterialTheme.typography.titleSmall)
+                ChipRow(listOf(20, 21, 22, 23, 0), s.quietStart, ::hh) { v -> change { it.copy(quietStart = v) } }
+                Text("Quiet hours end", style = MaterialTheme.typography.titleSmall)
+                ChipRow(listOf(5, 6, 7, 8, 9, 10), s.quietEnd, ::hh) { v -> change { it.copy(quietEnd = v) } }
+                Caption(
+                    "A reminder that would fall between ${hh(s.quietStart)} and ${hh(s.quietEnd)} comes at " +
+                        "${hh(Math.floorMod(s.quietStart - 2, 24))} the evening before instead.",
+                )
+            }
+        }
     }
 }
