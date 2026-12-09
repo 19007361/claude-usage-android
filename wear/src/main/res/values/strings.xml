@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Claude Usage</string>
+    <string name="tile_label">Claude usage</string>
+    <string name="tile_description">5-hour and weekly Claude usage, synced from your phone</string>
+</resources>
