@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Claude usage watch face (Watch Face Format v2). Generated layout, 450x450 canvas.
+  Outer ring: 5-hour usage (green), inner ring: weekly usage (orange); red at 90% or more.
+  White dots: how much of each window has passed. Fixed slots 100-103 are fed by the
+  Claude Usage watch app's complication data sources; slots 0-3 are the user's choice.
+-->
+<WatchFace width="450" height="450">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:32"/>
+  <Scene backgroundColor="#FF000000">
+    
+    <ComplicationSlot slotId="100" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE" isCustomizable="FALSE">
+      <BoundingOval x="0" y="0" width="450" height="450"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE" primaryProvider="app.usagemeter/app.usagemeter.wear.FiveUsageSource" primaryProviderType="RANGED_VALUE"/>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Arc centerX="225" centerY="225" width="422" height="422" startAngle="6" endAngle="354">
+            <Stroke color="#FF3A3936" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="450" height="450" alpha="255">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 0.2) * 1000, 0, 255) * clamp((89.5 - [COMPLICATION.RANGED_VALUE_VALUE]) * 1000, 0, 255) / 255"/>
+          <Arc centerX="225" centerY="225" width="422" height="422" startAngle="6" endAngle="6.1">
+            <Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Stroke color="#FF6CBF8A" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="450" height="450" alpha="0">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Arc centerX="225" centerY="225" width="422" height="422" startAngle="6" endAngle="6.1">
+            <Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Stroke color="#FFE5604D" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartText x="18" y="228" width="200" height="34" alpha="255">
+          <Transform target="alpha" value="255 - clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Variant mode="AMBIENT" target="alpha" value="160"/>
+          <Text align="END" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" weight="BOLD" color="#FF6CBF8A">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="18" y="228" width="200" height="34" alpha="255">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Variant mode="AMBIENT" target="alpha" value="160"/>
+          <Text align="END" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" weight="BOLD" color="#FFE5604D">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="101" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE" isCustomizable="FALSE">
+      <BoundingOval x="0" y="0" width="450" height="450"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE" primaryProvider="app.usagemeter/app.usagemeter.wear.WeekUsageSource" primaryProviderType="RANGED_VALUE"/>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Arc centerX="225" centerY="225" width="382" height="382" startAngle="6" endAngle="354">
+            <Stroke color="#FF3A3936" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="450" height="450" alpha="255">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 0.2) * 1000, 0, 255) * clamp((89.5 - [COMPLICATION.RANGED_VALUE_VALUE]) * 1000, 0, 255) / 255"/>
+          <Arc centerX="225" centerY="225" width="382" height="382" startAngle="6" endAngle="6.1">
+            <Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Stroke color="#FFF29C4A" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartDraw x="0" y="0" width="450" height="450" alpha="0">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Arc centerX="225" centerY="225" width="382" height="382" startAngle="6" endAngle="6.1">
+            <Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Stroke color="#FFE5604D" thickness="15" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartText x="232" y="228" width="200" height="34" alpha="255">
+          <Transform target="alpha" value="255 - clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Variant mode="AMBIENT" target="alpha" value="160"/>
+          <Text align="START" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" weight="BOLD" color="#FFF29C4A">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartText x="232" y="228" width="200" height="34" alpha="255">
+          <Transform target="alpha" value="clamp(([COMPLICATION.RANGED_VALUE_VALUE] - 89.5) * 1000, 0, 255)"/>
+          <Variant mode="AMBIENT" target="alpha" value="160"/>
+          <Text align="START" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="25" weight="BOLD" color="#FFE5604D">
+              <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="102" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE" isCustomizable="FALSE">
+      <BoundingOval x="0" y="0" width="450" height="450"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE" primaryProvider="app.usagemeter/app.usagemeter.wear.FivePaceSource" primaryProviderType="RANGED_VALUE"/>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Arc centerX="225" centerY="225" width="422" height="422" startAngle="6" endAngle="6.2">
+            <Transform target="startAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48 + 0.2"/><Stroke color="#FFFFFFFF" thickness="10" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="103" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE" isCustomizable="FALSE">
+      <BoundingOval x="0" y="0" width="450" height="450"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE" primaryProvider="app.usagemeter/app.usagemeter.wear.WeekPaceSource" primaryProviderType="RANGED_VALUE"/>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Arc centerX="225" centerY="225" width="382" height="382" startAngle="6" endAngle="6.2">
+            <Transform target="startAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48"/><Transform target="endAngle" value="6 + [COMPLICATION.RANGED_VALUE_VALUE] * 3.48 + 0.2"/><Stroke color="#FFFFFFFF" thickness="10" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+      </Complication>
+    </ComplicationSlot>
+    <DigitalClock x="45" y="118" width="360" height="116">
+      <Variant mode="AMBIENT" target="alpha" value="200"/>
+      <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="360" height="116">
+        <Font family="SYNC_TO_DEVICE" size="90" weight="BOLD" color="#FFF2F0EA"/>
+      </TimeText>
+    </DigitalClock>
+    
+    <ComplicationSlot slotId="0" displayName="@string/slot_top" x="189" y="48" width="72" height="72" supportedTypes="SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE SMALL_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="72" height="72"/>
+      <DefaultProviderPolicy defaultSystemProvider="DAY_OF_WEEK" defaultSystemProviderType="SHORT_TEXT"/>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="25" y="9" width="22" height="22" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="3" y="34" width="66" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+        <PartText x="8" y="54" width="56" height="16">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="13" color="#FFA8A599"><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="360"><Stroke color="#FF3A3936" thickness="4"/></Arc>
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="0.1">
+            <Transform target="endAngle" value="0.1 + clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN] + 0.0001), 0, 1) * 359.8"/>
+            <Stroke color="#FFF2F0EA" thickness="4" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartImage x="26" y="12" width="20" height="20" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="6" y="36" width="60" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="18" y="18" width="36" height="36" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <PartImage x="4" y="4" width="64" height="64">
+          <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="1" displayName="@string/slot_left" x="108" y="286" width="72" height="72" supportedTypes="SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE SMALL_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="72" height="72"/>
+      <DefaultProviderPolicy defaultSystemProvider="WATCH_BATTERY" defaultSystemProviderType="RANGED_VALUE"/>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="25" y="9" width="22" height="22" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="3" y="34" width="66" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+        <PartText x="8" y="54" width="56" height="16">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="13" color="#FFA8A599"><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="360"><Stroke color="#FF3A3936" thickness="4"/></Arc>
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="0.1">
+            <Transform target="endAngle" value="0.1 + clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN] + 0.0001), 0, 1) * 359.8"/>
+            <Stroke color="#FFF2F0EA" thickness="4" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartImage x="26" y="12" width="20" height="20" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="6" y="36" width="60" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="18" y="18" width="36" height="36" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <PartImage x="4" y="4" width="64" height="64">
+          <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="2" displayName="@string/slot_bottom" x="189" y="318" width="72" height="72" supportedTypes="SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE SMALL_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="72" height="72"/>
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="25" y="9" width="22" height="22" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="3" y="34" width="66" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+        <PartText x="8" y="54" width="56" height="16">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="13" color="#FFA8A599"><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="360"><Stroke color="#FF3A3936" thickness="4"/></Arc>
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="0.1">
+            <Transform target="endAngle" value="0.1 + clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN] + 0.0001), 0, 1) * 359.8"/>
+            <Stroke color="#FFF2F0EA" thickness="4" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartImage x="26" y="12" width="20" height="20" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="6" y="36" width="60" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="18" y="18" width="36" height="36" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <PartImage x="4" y="4" width="64" height="64">
+          <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+    
+    <ComplicationSlot slotId="3" displayName="@string/slot_right" x="270" y="286" width="72" height="72" supportedTypes="SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE SMALL_IMAGE" isCustomizable="TRUE">
+      <BoundingOval x="0" y="0" width="72" height="72"/>
+      <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="SHORT_TEXT"/>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="25" y="9" width="22" height="22" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="3" y="34" width="66" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+        <PartText x="8" y="54" width="56" height="16">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="13" color="#FFA8A599"><Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="360"><Stroke color="#FF3A3936" thickness="4"/></Arc>
+          <Arc centerX="36" centerY="36" width="66" height="66" startAngle="0" endAngle="0.1">
+            <Transform target="endAngle" value="0.1 + clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN] + 0.0001), 0, 1) * 359.8"/>
+            <Stroke color="#FFF2F0EA" thickness="4" cap="ROUND"/>
+          </Arc>
+        </PartDraw>
+        <PartImage x="26" y="12" width="20" height="20" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+        <PartText x="6" y="36" width="60" height="22">
+          <Text align="CENTER" ellipsis="TRUE"><Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFF2F0EA"><Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template></Font></Text>
+        </PartText>
+      </Complication>
+      <Complication type="MONOCHROMATIC_IMAGE">
+        <PartDraw x="0" y="0" width="72" height="72">
+          <Ellipse x="1" y="1" width="70" height="70"><Stroke color="#FF3A3936" thickness="2"/></Ellipse>
+        </PartDraw>
+        <PartImage x="18" y="18" width="36" height="36" tintColor="#FFF2F0EA">
+          <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+        </PartImage>
+      </Complication>
+      <Complication type="SMALL_IMAGE">
+        <PartImage x="4" y="4" width="64" height="64">
+          <Image resource="[COMPLICATION.SMALL_IMAGE]"/>
+        </PartImage>
+      </Complication>
+    </ComplicationSlot>
+  </Scene>
+</WatchFace>

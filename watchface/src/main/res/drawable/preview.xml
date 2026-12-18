@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picker preview: black face with the two rings. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="200dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path android:fillColor="#000000" android:pathData="M0,0h200v200h-200z" />
+    <path android:strokeColor="#3A3936" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M105,6 A94,94 0 1,1 95,6" />
+    <path android:strokeColor="#6CBF8A" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M105,6 A94,94 0 0,1 188,110" />
+    <path android:strokeColor="#3A3936" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M104,15 A85,85 0 1,1 96,15" />
+    <path android:strokeColor="#F29C4A" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M104,15 A85,85 0 0,1 160,40" />
+</vector>

@@ -54,6 +54,15 @@ object WatchStore {
         )
     }
 
+    /** For the watch face: ask for fresh numbers when ours are over 15 min old, at most every 10 min. */
+    fun requestRefreshIfStale(ctx: Context, u: WatchUsage, now: Long) {
+        if (u.hasData && now - u.fetchedAt < 15 * 60_000L) return
+        val p = prefs(ctx)
+        if (now - p.getLong("last_auto_request", 0L) < 10 * 60_000L) return
+        p.edit { putLong("last_auto_request", now) }
+        requestRefresh(ctx)
+    }
+
     /** Asks the phone app to fetch fresh numbers. At most once every 30 s. */
     fun requestRefresh(ctx: Context) {
         val p = prefs(ctx)

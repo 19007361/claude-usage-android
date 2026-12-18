@@ -3,6 +3,7 @@
 
     <uses-feature android:name="android.hardware.type.watch" />
 
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_tile"
@@ -29,6 +30,95 @@
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/ic_tile" />
         </service>
+
+        <!-- Usage numbers as complications, for the Claude usage watch face (watchface module). -->
+        <service
+            android:name=".FiveUsageSource"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="Claude 5-hour usage"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <!-- Lets the Claude usage watch face use this as a fixed default. -->
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.usagemeter.watchface" />
+        </service>
+
+        <service
+            android:name=".WeekUsageSource"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="Claude weekly usage"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <!-- Lets the Claude usage watch face use this as a fixed default. -->
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.usagemeter.watchface" />
+        </service>
+
+        <service
+            android:name=".FivePaceSource"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="Claude 5-hour pace"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <!-- Lets the Claude usage watch face use this as a fixed default. -->
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.usagemeter.watchface" />
+        </service>
+
+        <service
+            android:name=".WeekPaceSource"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="Claude weekly pace"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+            <!-- Lets the Claude usage watch face use this as a fixed default. -->
+            <meta-data
+                android:name="android.support.wearable.complications.SAFE_WATCH_FACES"
+                android:value="app.usagemeter.watchface" />
+        </service>
+
+        <receiver
+            android:name=".RefreshReceiver"
+            android:exported="false" />
 
         <service
             android:name=".PhoneDataListener"

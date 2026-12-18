@@ -44,10 +44,11 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleRelease :wear:assembleRelease
+          ./gradlew :app:assembleRelease :wear:assembleRelease :watchface:assembleRelease
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/claude-usage-phone.apk
           cp wear/build/outputs/apk/release/*.apk out/claude-usage-watch.apk
+          cp watchface/build/outputs/apk/release/*.apk out/claude-usage-watchface.apk
 
       - uses: actions/upload-artifact@v4
         with:

@@ -64,4 +64,8 @@ dependencies {
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
     implementation("androidx.core:core-ktx:1.15.0")
+
+
+    // Complication data sources: feed the usage numbers to the Watch Face Format face.
+    implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
 }

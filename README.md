@@ -24,6 +24,11 @@ and sends notifications before you run out or before unused weekly usage expires
 - **Wear OS tile** (tested on Samsung Galaxy Watch): two rings with pace dots and the reset
   times. The phone does the fetching and sends only the numbers to the watch. Your login never
   leaves the phone.
+- **Wear OS watch face** (optional, Wear OS 5 or newer): the same two rings round the edge, a
+  large clock, both percentages with time to reset, and four complication slots you can change
+  (long-press the face > Customise). Built with Watch Face Format, so it works on Wear OS 6,
+  which blocks older code-based watch faces. The watch app also offers "Claude 5-hour usage"
+  and "Claude weekly usage" complications for any other watch face.
 
 ## Install (sideload)
 
@@ -49,9 +54,12 @@ need the same signing key to talk to each other.
    adb pair <watch-ip>:<pairing-port>      # only the first time, enter the code from the watch
    adb connect <watch-ip>:<port>
    adb -s <watch-ip>:<port> install claude-usage-watch.apk
+   adb -s <watch-ip>:<port> install claude-usage-watchface.apk   # optional watch face
    ```
-4. Long-press the watch face's tile area (or swipe to the end of the tiles) > **+** > add
-   **Claude usage**. Turn wireless debugging off again afterwards.
+4. Tile: swipe to the end of the tiles > **+** > add **Claude usage**.
+5. Watch face: long-press the current face, swipe to the end > **+** (Add watch face) > **Claude usage**.
+   Install `claude-usage-watch.apk` first; the face gets its numbers from it.
+6. Turn wireless debugging off again afterwards.
 
 ## Signing in
 
@@ -77,7 +85,7 @@ Needs JDK 17 and the Android SDK (or Android Studio).
 
 ```bash
 ./gradlew testDebugUnitTest
-./gradlew :app:assembleDebug :wear:assembleDebug
+./gradlew :app:assembleDebug :wear:assembleDebug :watchface:assembleDebug
 ```
 
 Debug APKs from the same computer share that computer's debug key, so the phone and watch
@@ -116,6 +124,8 @@ install over older versions), add these repository secrets: `SIGNING_KEYSTORE_BA
 | App screens | `app/.../ui/Screens.kt` |
 | Widget (Glance) | `app/.../widget/UsageWidget.kt` |
 | Watch tile | `wear/.../UsageTileService.kt` |
+| Usage complications (feed the watch face) | `wear/.../UsageComplications.kt` |
+| Watch face (Watch Face Format XML, generated) | `watchface/src/main/res/raw/watchface.xml`, `watchface/tools/generate_watchface.py` |
 
 ## License
 

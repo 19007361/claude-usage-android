@@ -6,7 +6,7 @@ import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.WearableListenerService
 
-/** Receives usage pushed by the phone app and redraws the tile. */
+/** Receives usage pushed by the phone app; redraws the tile and the watch face complications. */
 class PhoneDataListener : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         var changed = false
@@ -16,6 +16,9 @@ class PhoneDataListener : WearableListenerService() {
                 changed = true
             }
         }
-        if (changed) TileService.getUpdater(this).requestUpdate(UsageTileService::class.java)
+        if (changed) {
+            TileService.getUpdater(this).requestUpdate(UsageTileService::class.java)
+            UsageDataSource.updateAll(this)
+        }
     }
 }

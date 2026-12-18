@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="face_name">Claude usage</string>
+    <string name="slot_top">Top</string>
+    <string name="slot_left">Left</string>
+    <string name="slot_bottom">Bottom</string>
+    <string name="slot_right">Right</string>
+</resources>
