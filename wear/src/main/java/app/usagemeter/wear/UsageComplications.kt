@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
-import androidx.wear.watchface.complications.data.NoDataComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
@@ -22,52 +21,51 @@ private const val WEEK_MS = 7 * 24 * 60 * 60_000L
  * Usage as RANGED_VALUE complications (0..100). The Claude usage watch face (the `watchface`
  * module, Watch Face Format) draws its rings from these; any other watch face can use them too.
  *  - "usage": value = % used, text = "27% 4h 0m" (follows the phone's used/remaining setting).
- *  - "pace": value = % of the window that has passed (where the white dot goes).
+ *  - "face": the same, plus the pace encoded as min = -(% of the window that has passed), for the
+ *    Claude usage watch face, which draws its white dot from it (one slot per ring instead of two).
  * Tapping one asks the phone for fresh numbers.
  */
-abstract class UsageDataSource(private val week: Boolean, private val pace: Boolean) :
+abstract class UsageDataSource(private val week: Boolean, private val face: Boolean) :
     SuspendingComplicationDataSourceService() {
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
         if (type != ComplicationType.RANGED_VALUE) return null
-        val v = if (pace) 40f else if (week) 35f else 60f
-        return ranged(v, if (pace) "" else "${v.roundToInt()}% 2h 0m")
+        val v = if (week) 35f else 60f
+        return ranged(v, "${v.roundToInt()}% 2h 0m", if (face) 40f else 0f)
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
         val u = WatchStore.load(this)
         val now = System.currentTimeMillis()
         WatchStore.requestRefreshIfStale(this, u, now)
-        if (!u.hasData || !u.signedIn) {
-            return if (pace) NoDataComplicationData() else ranged(0f, "–")
-        }
+        if (!u.hasData || !u.signedIn) return ranged(0f, "–", 0f)
         val used = if (week) u.weekPct else u.fivePct
         val reset = if (week) u.weekReset else u.fiveReset
-        if (pace) {
-            if (reset <= 0) return NoDataComplicationData()
+        var pace = 0f
+        if (face && reset > 0) {
             val window = if (week) WEEK_MS else FIVE_HOURS_MS
-            val elapsed = (1.0 - (reset - now).toDouble() / window).coerceIn(0.0, 1.0)
-            return ranged((elapsed * 100).toFloat(), "")
+            pace = ((1.0 - (reset - now).toDouble() / window).coerceIn(0.0, 1.0) * 100).toFloat()
         }
         val shown = (if (u.showRemaining) 100 - used else used).coerceIn(0.0, 100.0).roundToInt()
         val left = if (reset > 0) " " + Fmt.duration(reset - now) else ""
-        return ranged(used.coerceIn(0.0, 100.0).toFloat(), "$shown%$left")
+        return ranged(used.coerceIn(0.0, 100.0).toFloat(), "$shown%$left", pace)
     }
 
-    private fun ranged(value: Float, text: String): ComplicationData {
+    /** [pace] > 0 only for the face sources, stored as a negative minimum. */
+    private fun ranged(value: Float, text: String, pace: Float): ComplicationData {
         val name = if (week) "Weekly" else "5-hour"
-        val desc = if (pace) "$name window ${value.roundToInt()}% passed" else "$name usage $text"
-        val b = RangedValueComplicationData.Builder(value, 0f, 100f, PlainComplicationText.Builder(desc).build())
+        val desc = "$name usage $text"
+        val b = RangedValueComplicationData.Builder(value, -pace, 100f, PlainComplicationText.Builder(desc).build())
             .setTitle(PlainComplicationText.Builder(if (week) "Week" else "5h").build())
             .setTapAction(refreshIntent(this))
-        if (text.isNotEmpty()) b.setText(PlainComplicationText.Builder(text).build())
+        b.setText(PlainComplicationText.Builder(text).build())
         return b.build()
     }
 
     companion object {
         private val SOURCES = listOf(
             FiveUsageSource::class.java, WeekUsageSource::class.java,
-            FivePaceSource::class.java, WeekPaceSource::class.java,
+            FiveFaceSource::class.java, WeekFaceSource::class.java,
         )
 
         /** Called when the phone sends new numbers. */
@@ -84,10 +82,10 @@ abstract class UsageDataSource(private val week: Boolean, private val pace: Bool
     }
 }
 
-class FiveUsageSource : UsageDataSource(week = false, pace = false)
-class WeekUsageSource : UsageDataSource(week = true, pace = false)
-class FivePaceSource : UsageDataSource(week = false, pace = true)
-class WeekPaceSource : UsageDataSource(week = true, pace = true)
+class FiveUsageSource : UsageDataSource(week = false, face = false)
+class WeekUsageSource : UsageDataSource(week = true, face = false)
+class FiveFaceSource : UsageDataSource(week = false, face = true)
+class WeekFaceSource : UsageDataSource(week = true, face = true)
 
 /** Tap on a usage complication: ask the phone to refresh. */
 class RefreshReceiver : BroadcastReceiver() {

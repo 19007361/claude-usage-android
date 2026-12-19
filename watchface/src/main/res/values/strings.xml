@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="face_name">Claude usage</string>
+    <string name="slot_arc_top_left">Curved, top left</string>
+    <string name="slot_arc_top_right">Curved, top right</string>
+    <string name="slot_arc_bottom_left">Curved, bottom left</string>
+    <string name="slot_top_left">Top left</string>
     <string name="slot_top">Top</string>
-    <string name="slot_left">Left</string>
+    <string name="slot_top_right">Top right</string>
+    <string name="slot_middle">Middle (wide)</string>
+    <string name="slot_bottom_right">Bottom right</string>
     <string name="slot_bottom">Bottom</string>
-    <string name="slot_right">Right</string>
 </resources>

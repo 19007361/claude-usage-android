@@ -75,10 +75,10 @@
         </service>
 
         <service
-            android:name=".FivePaceSource"
+            android:name=".FiveFaceSource"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="Claude 5-hour pace"
+            android:label="Claude 5-hour (Claude face)"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -96,10 +96,10 @@
         </service>
 
         <service
-            android:name=".WeekPaceSource"
+            android:name=".WeekFaceSource"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="Claude weekly pace"
+            android:label="Claude weekly (Claude face)"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
