@@ -24,11 +24,10 @@ and sends notifications before you run out or before unused weekly usage expires
 - **Wear OS tile** (tested on Samsung Galaxy Watch): two rings with pace dots and the reset
   times. The phone does the fetching and sends only the numbers to the watch. Your login never
   leaves the phone.
-- **Wear OS watch face** (optional, Wear OS 5 or newer), laid out like Samsung's info-board
-  faces: the same two rings round the edge, the time with seconds, the day and date, both
+- **Wear OS watch face** (optional, Wear OS 5 or newer), an info-board layout: the same two rings round the edge, the time with seconds, the day and date, both
   percentages with time to reset, and six complication slots you can change (long-press the
   face > Customise): two curved text slots (e.g. next event, now playing), three round slots
-  (e.g. WhatsApp, battery, steps) and a wide one (e.g. weather). Built with Watch Face Format, so it works on Wear OS 6,
+  (e.g. a messaging app, battery, steps) and a wide one (e.g. weather). Built with Watch Face Format, so it works on Wear OS 6,
   which blocks older code-based watch faces. The watch app also offers "Claude 5-hour usage"
   and "Claude weekly usage" complications for any other watch face.
 

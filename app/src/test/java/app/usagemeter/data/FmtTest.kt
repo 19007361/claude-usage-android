@@ -43,5 +43,7 @@ class FmtTest {
         val later = ms("2025-11-06T09:05:00Z[UTC]") // a Thursday
         assertEquals("today 14:30", Fmt.clock(sameDay, now, zone, Locale.ENGLISH))
         assertEquals("Thu 09:05", Fmt.clock(later, now, zone, Locale.ENGLISH))
+        assertEquals("today 2:30 PM", Fmt.clock(sameDay, now, zone, Locale.ENGLISH, use24h = false))
+        assertEquals("Thu 9:05 AM", Fmt.clock(later, now, zone, Locale.ENGLISH, use24h = false))
     }
 }

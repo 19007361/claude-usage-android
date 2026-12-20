@@ -95,7 +95,7 @@ def circle_bg(s):
     return f'<PartDraw x="0" y="0" width="{s}" height="{s}"><Ellipse x="0" y="0" width="{s}" height="{s}"><Fill color="{CIRCLE}"/></Ellipse></PartDraw>'
 
 def circle_slot(slot_id, name, x, y, s, provider, ptype):
-    """Round complication like the ones on Samsung's info faces: filled circle, icon over value."""
+    """Round complication for the top row: filled circle, icon over value."""
     m = s // 2
     big = 24 if s >= 76 else 20
     return f"""

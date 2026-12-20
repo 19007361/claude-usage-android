@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        app.usagemeter.data.Fmt.is24h = android.text.format.DateFormat.is24HourFormat(this)
         lifecycleScope.launch {
             if (repo.state.value.signedIn) repo.refresh(force = false)
         }

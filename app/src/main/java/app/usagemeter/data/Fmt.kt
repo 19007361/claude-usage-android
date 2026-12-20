@@ -7,6 +7,9 @@ import java.util.Locale
 
 /** Text formatting helpers. Pure Kotlin so they can be unit-tested. */
 object Fmt {
+    /** Follows the device's 12/24-hour setting; set by [app.usagemeter.UsageApp] and MainActivity. */
+    @Volatile var is24h: Boolean = true
+
     /** "2h 10m", "3d 4h", "<1m", "now". */
     fun duration(ms: Long): String {
         if (ms <= 0) return "now"
@@ -24,19 +27,21 @@ object Fmt {
 
     fun resetsIn(ms: Long): String = if (ms <= 0) "Resetting now" else "Resets in ${duration(ms)}"
 
-    /** "today 14:30" or "Thu 14:30" in the given zone. */
+    /** "today 14:30" or "Thu 14:30" (or "today 2:30 PM" on a 12-hour device) in the given zone. */
     fun clock(
         epochMs: Long,
         nowMs: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
+        use24h: Boolean = is24h,
     ): String {
+        val hm = if (use24h) "HH:mm" else "h:mm a"
         val t = Instant.ofEpochMilli(epochMs).atZone(zone)
         val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
         return if (t.toLocalDate() == today) {
-            "today " + DateTimeFormatter.ofPattern("HH:mm", locale).format(t)
+            "today " + DateTimeFormatter.ofPattern(hm, locale).format(t)
         } else {
-            DateTimeFormatter.ofPattern("EEE HH:mm", locale).format(t)
+            DateTimeFormatter.ofPattern("EEE $hm", locale).format(t)
         }
     }
 
